@@ -3,6 +3,7 @@ services:
     image: mysql:8.0.46-debian@sha256:9382e4f6f7f013231049ab854de9d0810594d028f4237b67102acc7ade8e3a99
     restart: unless-stopped
     platform: linux/amd64
+    command: ['--require-secure-transport=ON']
     environment:
       - MYSQL_RANDOM_ROOT_PASSWORD=yes
       - MYSQL_USER=rail_history
@@ -16,10 +17,19 @@ services:
       - rail_history_network
 
   rail_history_flyway:
-    build: ./Flyway
+    image: flyway/flyway:13.13.0-alpine@sha256:ebea270d71794bf0fd2bd4d0282dd12be324d0efc0a55a81c0f654180591c124
     volumes:
       - "../train-history-updater/src/main/resources/db/migration:/flyway/sql"
-    command: -url=jdbc:mysql://rail_history_mysql -schemas=trainhistoryjson -user=rail_history -password=rail_pass123 -connectRetries=10 migrate
+    command:
+      # The image bundles MariaDB Connector/J 2.7, which does not support sslMode.
+      # When the image ships driver 3.x or newer, use "-url=jdbc:mysql://rail_history_mysql?permitMysqlScheme&sslMode=REQUIRED"
+      # (3.x accepts jdbc:mysql: URLs only with permitMysqlScheme).
+      - "-url=jdbc:mysql://rail_history_mysql?useSsl=true&trustServerCertificate=true"
+      - -schemas=trainhistoryjson
+      - -user=rail_history
+      - -password=rail_pass123
+      - -connectRetries=10
+      - migrate
     networks:
       - rail_history_network
     depends_on:
