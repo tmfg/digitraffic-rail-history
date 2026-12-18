@@ -17,7 +17,7 @@ services:
       - rail_history_network
 
   rail_history_flyway:
-    image: flyway/flyway:13.13.0-alpine@sha256:ebea270d71794bf0fd2bd4d0282dd12be324d0efc0a55a81c0f654180591c124
+    image: flyway/flyway:13.14.0-alpine@sha256:459c9b7dd3dbeb2750c96143117ecaec28960e61ec775d07b8c63744eba59393
     volumes:
       - "../train-history-updater/src/main/resources/db/migration:/flyway/sql"
     command:
